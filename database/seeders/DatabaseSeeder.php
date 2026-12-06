@@ -1,0 +1,52 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\{Department, DocumentCategory, Role, User};
+use App\Support\Permissions as P;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $dept = Department::firstOrCreate(['name' => 'الإدارة العامة']);
+
+        // roles (admin has every permission implicitly). A secretary can hand out every role except admin.
+        $roles = [
+            'admin' => ['مدير النظام', []],
+            'secretary' => ['سكرتير الإدارة', array_merge(
+                P::module('calendar'), P::module('appointments'), P::module('documents'), P::module('document_categories'),
+                P::module('tasks'), P::module('task_templates'), P::module('shifts'), P::module('reports'), P::module('users'), P::module('chat'))],
+            'manager' => ['مدير الإدارة', array_merge(
+                P::module('calendar'), P::module('appointments'), P::module('documents'), P::module('tasks'),
+                P::module('shifts', ['view']), P::module('reports'), P::module('users', ['view']), P::module('chat'))],
+            'supervisor' => ['مشرف', array_merge(
+                P::module('calendar'), P::module('appointments', ['view', 'create', 'edit']), P::module('documents', ['view', 'create']),
+                P::module('tasks'), P::module('task_templates', ['view']), P::module('reports', ['view']), P::module('chat', ['view', 'send']))],
+            'hr' => ['شؤون الموظفين', array_merge(
+                P::module('calendar'), P::module('shifts'), P::module('users', ['view', 'create', 'edit']),
+                P::module('reports'), P::module('documents', ['view']), P::module('chat', ['view', 'send']))],
+            'archivist' => ['أمين الأرشيف', array_merge(P::module('calendar'), P::module('documents'), P::module('document_categories'), P::module('chat', ['view', 'send']))],
+            'viewer' => ['مطّلع (عرض فقط)', array_merge(
+                P::module('calendar'), P::module('appointments', ['view']), P::module('documents', ['view']),
+                P::module('tasks', ['view']), P::module('reports', ['view']), P::module('chat', ['view']))],
+            'employee' => ['موظف', array_merge(
+                P::module('calendar'), P::module('appointments', ['view', 'create', 'edit']), P::module('documents', ['view', 'create', 'delete']),
+                P::module('tasks', ['view', 'create', 'edit', 'comment']), P::module('chat', ['view', 'send']))],
+        ];
+        foreach ($roles as $name => [$label, $perms]) {
+            Role::updateOrCreate(['name' => $name], ['label' => $label, 'permissions' => array_values(array_unique($perms))]);
+        }
+
+        // system administrator (no department). Created once; an existing admin account is left untouched.
+        $adminRoleId = Role::where('name', 'admin')->value('id');
+        if (! User::where('role_id', $adminRoleId)->exists()) {
+            User::create(['name' => 'مدير النظام', 'employee_number' => '1', 'password' => 'admin', 'role_id' => $adminRoleId, 'department_id' => null]);
+        }
+
+        foreach (['عقود', 'مراسلات', 'تقارير', 'موارد بشرية'] as $n) {
+            DocumentCategory::firstOrCreate(['name' => $n, 'department_id' => $dept->id]);
+        }
+    }
+}
