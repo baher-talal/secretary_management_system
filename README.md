@@ -9,7 +9,7 @@ A web system for a company's secretariat, built with **Laravel 12 / PHP 8.2**. I
 | Area | What it does |
 |---|---|
 | **Appointments & calendar** | Create/edit appointments, overlap protection per person, reminders, day-grouped "upcoming" list, month/list calendar |
-| **Documents** | Upload, edit metadata, categories, version history, access levels (public / restricted / private), PDF & image preview, view file content in the browser without downloading (extracted text for Word/Excel/text files), search inside file content |
+| **Documents** | Upload, edit metadata, categories, version history, access levels (public / restricted / private), view the document in the browser without downloading (Excel sheets, Word files, PDF, images and text — rendered locally with vendored SheetJS/Mammoth, no internet needed), search inside file content |
 | **Tasks** | Priorities, assignees, sub-tasks, comments, attachments, recurring tasks, templates, Kanban board |
 | **Chat** | Private chat per department: a group + one-to-one chats between colleagues of the same department, unread counters, sound/toast |
 | **Shifts** | Work shifts per employee |

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class DocumentController extends Controller
 {
-    private const VERSION_COLUMNS = ['id', 'document_id', 'version', 'path', 'original_name', 'size', 'mime', 'note', 'uploaded_by', 'created_at', 'content_text'];
+    private const VERSION_COLUMNS = ['id', 'document_id', 'version', 'path', 'original_name', 'size', 'mime', 'note', 'uploaded_by', 'created_at'];
 
     public function index(Request $r)
     {
@@ -96,11 +96,15 @@ class DocumentController extends Controller
         return FileStore::download($version);
     }
 
-    /** Inline preview (PDF and images only). */
+    /** Inline file stream for the in-browser document viewer (PDF, images, Office and text files). */
     public function preview(Request $r, Document $document, DocumentVersion $version)
     {
         abort_unless($document->canView($r->user()) && $version->document_id === $document->id, 403);
-        abort_unless($version->mime === 'application/pdf' || str_starts_with((string) $version->mime, 'image/'), 404);
+        $ext = strtolower(pathinfo($version->original_name, PATHINFO_EXTENSION));
+        $viewable = $version->mime === 'application/pdf'
+            || str_starts_with((string) $version->mime, 'image/')
+            || in_array($ext, ['xlsx', 'xls', 'docx', 'csv', 'txt', 'md', 'json', 'log', 'xml', 'html', 'htm']);
+        abort_unless($viewable, 404);
         return FileStore::inline($version);
     }
 
