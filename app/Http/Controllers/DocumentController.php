@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class DocumentController extends Controller
 {
-    private const VERSION_COLUMNS = ['id', 'document_id', 'version', 'path', 'original_name', 'size', 'mime', 'note', 'uploaded_by', 'created_at'];
+    private const VERSION_COLUMNS = ['id', 'document_id', 'version', 'path', 'original_name', 'size', 'mime', 'note', 'uploaded_by', 'created_at', 'content_text'];
 
     public function index(Request $r)
     {
