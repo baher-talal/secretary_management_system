@@ -56,22 +56,23 @@ class UserFilterAndDepartmentTest extends TestCase
         $this->actingAs($sec)->get('/m/users?f_name='.urlencode('منى'))->assertSee('11600');
     }
 
-    public function test_admin_creates_department_with_location_and_manager_flag(): void
+    public function test_admin_creates_department_with_location_and_sector(): void
     {
         $admin = $this->makeUser('admin');
+        $sector = \App\Models\Sector::create(['code' => 'SEC-HR', 'name' => 'قطاع الموارد البشرية']);
 
         $this->actingAs($admin)->post('/m/departments', [
-            'name' => 'الموارد البشرية', 'building' => 'C', 'floor' => 4, 'room' => '12', 'has_manager' => '1',
+            'name' => 'الموارد البشرية', 'building' => 'C', 'floor' => 4, 'room' => '12', 'sector_id' => $sector->id,
         ])->assertRedirect();
 
         $d = Department::where('name', 'الموارد البشرية')->first();
         $this->assertSame('C', $d->building);
         $this->assertSame(4, $d->floor);
         $this->assertSame('12', $d->room);
-        $this->assertTrue($d->has_manager);
+        $this->assertSame($sector->id, $d->sector_id);
 
-        $this->actingAs($admin)->post('/m/departments', ['name' => 'بلا مدير', 'building' => 'A', 'floor' => 0, 'room' => '1', 'has_manager' => '0']);
-        $this->assertFalse(Department::where('name', 'بلا مدير')->first()->has_manager);
+        $this->actingAs($admin)->post('/m/departments', ['name' => 'بلا قطاع', 'building' => 'A', 'floor' => 0, 'room' => '1']);
+        $this->assertNull(Department::where('name', 'بلا قطاع')->first()->sector_id);
     }
 
     public function test_department_validation(): void

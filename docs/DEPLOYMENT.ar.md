@@ -77,7 +77,7 @@
 
 ## 7. النسخ الاحتياطي (مهم جدًا)
 
-- النسخة اليومية بتتاخد الساعة `SECRETARY_BACKUP_TIME` (الافتراضي 02:00) وفيها قاعدة البيانات **والملفات المرفوعة**.
+- النسخة اليومية بتتاخد مرتين في اليوم في المواعيد اللي في `SECRETARY_BACKUP_TIMES` (الافتراضي `08:00,16:00`) وفيها قاعدة البيانات **والملفات المرفوعة**. لتغيير المواعيد عدّل `SECRETARY_BACKUP_TIMES` في `.env` (مواعيد مفصولة بفاصلة، بصيغة 24 ساعة) — الجدولة في `routes/console.php` والمفتاح في `config/secretary.php` (`backup_times`).
 - اضبط `SECRETARY_BACKUP_PATH` على **قرص تاني أو مجلد شبكة** (مثلًا `D:\Backups\secretary` أو `/mnt/nas/secretary`) مش نفس قرص السيرفر.
 - نسخة يدوية / تنزيل / حذف: من قائمة **النسخ الاحتياطي** (للمدير) أو `php artisan secretary:backup`.
 - الاستعادة (بتستبدل **كل** البيانات الحالية): `php artisan secretary:restore backup-YYYYMMDD-HHMMSS.zip`

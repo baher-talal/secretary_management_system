@@ -182,10 +182,7 @@ class RoleAccessTest extends TestCase
         $sec = $this->makeUser('secretary'); // department A (no manager yet)
         $base = ['name' => 'm', 'password' => 'password123', 'role_id' => $this->roleId('manager')];
 
-        $this->actingAs($sec)->post('/m/users', $base + ['employee_number' => '50001'])->assertSessionHasErrors('general'); // dept has no manager
-
-        $this->deptA->update(['has_manager' => true]);
-        $this->actingAs($sec)->post('/m/users', $base + ['employee_number' => '50001'])->assertSessionHasNoErrors();
+        $this->actingAs($sec)->post('/m/users', $base + ['employee_number' => '50001'])->assertSessionHasNoErrors(); // any department may have a manager
         $this->actingAs($sec)->post('/m/users', $base + ['employee_number' => '50002'])->assertSessionHasErrors('general'); // only one
         $this->assertDatabaseMissing('users', ['employee_number' => '50002']);
     }

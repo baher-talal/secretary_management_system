@@ -13,10 +13,13 @@ return [
     // reports cache (seconds)
     'report_cache' => 300,
 
-    // backups: folder (can be an external drive or a network share), retention and daily time
+    // backups: folder (can be an external drive or a network share), retention and daily times
+    // (comma-separated 24h times, e.g. 08:00,16:00 — change in .env: SECRETARY_BACKUP_TIMES;
+    // the schedule itself is in routes/console.php)
     'backup_path' => env('SECRETARY_BACKUP_PATH'),          // default: storage/app/private/backups
     'backup_keep_days' => (int) env('SECRETARY_BACKUP_DAYS', 14),
-    'backup_time' => env('SECRETARY_BACKUP_TIME', '02:00'),
+    'backup_times' => array_values(array_filter(array_map('trim',
+        explode(',', (string) env('SECRETARY_BACKUP_TIMES', '08:00,16:00'))))),
 
     // Excel import limits
     'import_max_rows' => 5000,

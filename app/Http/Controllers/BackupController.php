@@ -12,7 +12,7 @@ class BackupController extends Controller
     {
         return view('backups.index', [
             'backups' => Backup::all(), 'directory' => Backup::directory(),
-            'keepDays' => config('secretary.backup_keep_days'), 'time' => config('secretary.backup_time'),
+            'keepDays' => config('secretary.backup_keep_days'), 'times' => config('secretary.backup_times', ['08:00', '16:00']),
         ]);
     }
 

@@ -11,7 +11,7 @@
 </div>
 
 <div class="alert alert-info">
-  <div>تُؤخذ نسخة تلقائية يومياً الساعة <strong>{{ $time }}</strong> (تحتاج تشغيل الجدولة على السيرفر) وتُحذف النسخ الأقدم من <strong>{{ $keepDays }}</strong> يوماً.</div>
+  <div>تُؤخذ نسخ تلقائية يومياً الساعة <strong>{{ implode(' و ', $times) }}</strong> (تحتاج تشغيل الجدولة على السيرفر) وتُحذف النسخ الأقدم من <strong>{{ $keepDays }}</strong> يوماً.</div>
   <div class="small mt-1">مكان الحفظ: <code dir="ltr">{{ $directory }}</code></div>
   <div class="small mt-1">النسخة تحتوي قاعدة البيانات وملفات المستندات والمرفقات — احفظها في مكان آمن (يُفضّل قرص خارجي أو مجلد شبكة). الاستعادة من سطر الأوامر: <code dir="ltr">php artisan secretary:restore backup-YYYYMMDD-HHMMSS.zip</code></div>
 </div>

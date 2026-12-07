@@ -8,8 +8,9 @@
     @if($doc->description)<p class="mt-2">{{ $doc->description }}</p>@endif
   </div>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-success btn-sm" href="{{ \App\Support\Share::url(\App\Support\Share::document($doc)) }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> مشاركة</a>
+    <a class="btn btn-outline-success btn-sm" href="{{ \App\Support\Share::url(\App\Support\Share::document($doc, $current)) }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> مشاركة</a>
     @if(auth()->user()->isAdmin() || $doc->owner_id === auth()->id())
+    <a class="btn btn-outline-primary btn-sm" href="{{ route('documents.edit', $doc) }}"><i class="bi bi-pencil" aria-hidden="true"></i> تعديل</a>
     <form method="post" action="{{ route('documents.destroy', $doc) }}" data-confirm="حذف المستند وكل نسخه؟">@csrf @method('DELETE')
       <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash" aria-hidden="true"></i> حذف</button></form>
     @endif

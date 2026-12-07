@@ -77,7 +77,7 @@ Without it there are **no appointment/task reminders and no automatic backup**. 
 
 ## 7. Backups (important)
 
-- The daily backup runs at `SECRETARY_BACKUP_TIME` (default 02:00). It contains the database **and** the uploaded files.
+- The daily backup runs twice a day at the times in `SECRETARY_BACKUP_TIMES` (default `08:00,16:00`). It contains the database **and** the uploaded files. To change the times, edit `SECRETARY_BACKUP_TIMES` in `.env` (comma-separated 24h times) — the schedule is in `routes/console.php`, the key in `config/secretary.php` (`backup_times`).
 - Set `SECRETARY_BACKUP_PATH` to **another disk or a network share** (e.g. `D:\Backups\secretary` or `/mnt/nas/secretary`), not the same disk as the server.
 - Manual backup / download / delete: menu **Backups** (admin) or `php artisan secretary:backup`.
 - Restore (replaces ALL current data): `php artisan secretary:restore backup-YYYYMMDD-HHMMSS.zip`

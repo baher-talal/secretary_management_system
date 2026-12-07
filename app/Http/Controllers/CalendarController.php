@@ -21,25 +21,4 @@ class CalendarController extends Controller
 
         return response()->json($events);
     }
-
-    /** iCalendar feed so it can be opened from Google/Outlook/Apple calendars. */
-    public function ics(Request $r)
-    {
-        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Secretary System//AR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Secretary'];
-        foreach (Appointment::visibleTo($r->user())->where('status', 'scheduled')->get() as $a) {
-            array_push($lines,
-                'BEGIN:VEVENT',
-                'UID:appointment-'.$a->id.'@secretary',
-                'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
-                'DTSTART:'.$a->starts_at->copy()->utc()->format('Ymd\THis\Z'),
-                'DTEND:'.$a->ends_at->copy()->utc()->format('Ymd\THis\Z'),
-                'SUMMARY:'.addcslashes($a->title, ",;\\"),
-                'LOCATION:'.addcslashes((string) $a->location, ",;\\"),
-                'END:VEVENT');
-        }
-        $lines[] = 'END:VCALENDAR';
-
-        return response(implode("\r\n", $lines), 200, ['Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="secretary.ics"']);
-    }
 }

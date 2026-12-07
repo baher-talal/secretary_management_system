@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{AuthController, BackupController, CalendarController, ChatController, DashboardController, DocumentController,
-    ExcelController, ModuleController, NotificationController, ProfileController, ReportController, TaskController};
+    ExcelController, ModuleController, NotificationController, ProfileController, ReportController, SectorController, TaskController};
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -19,6 +19,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
     Route::get('/profile/notifications', [ProfileController::class, 'notifications'])->name('profile.notifications');
     Route::put('/profile/notifications', [ProfileController::class, 'updateNotifications'])->name('profile.notifications.update');
+    Route::get('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
     Route::middleware('module:chat')->prefix('chat')->group(function () {
         Route::get('/', [ChatController::class, 'index'])->name('chat');
@@ -30,7 +32,6 @@ Route::middleware('auth')->group(function () {
     Route::middleware('module:calendar')->group(function () {
         Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
         Route::get('/calendar/events', [CalendarController::class, 'events'])->name('calendar.events');
-        Route::get('/calendar.ics', [CalendarController::class, 'ics'])->name('calendar.ics');
     });
 
     Route::middleware('module:documents')->prefix('documents')->name('documents.')->group(function () {
@@ -38,6 +39,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [DocumentController::class, 'create'])->name('create')->middleware('module:documents.create');
         Route::post('/', [DocumentController::class, 'store'])->name('store')->middleware('module:documents.create');
         Route::get('/{document}', [DocumentController::class, 'show'])->name('show');
+        Route::get('/{document}/edit', [DocumentController::class, 'edit'])->name('edit')->middleware('module:documents.edit');
+        Route::put('/{document}', [DocumentController::class, 'update'])->name('update')->middleware('module:documents.edit');
         Route::post('/{document}/versions', [DocumentController::class, 'newVersion'])->name('versions.store')->middleware('module:documents.create');
         Route::get('/{document}/versions/{version}', [DocumentController::class, 'download'])->name('download');
         Route::get('/{document}/versions/{version}/preview', [DocumentController::class, 'preview'])->name('preview');
@@ -62,6 +65,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/print', [ReportController::class, 'print'])->name('reports.print')->middleware('module:reports.export');
         Route::get('/export', [ReportController::class, 'export'])->name('reports.export')->middleware('module:reports.export');
     });
+
+    Route::middleware('module:sectors')->get('/sectors/{sector}', [SectorController::class, 'show'])->name('sectors.show');
 
     Route::middleware('module:backups')->prefix('backups')->name('backups.')->group(function () {
         Route::get('/', [BackupController::class, 'index'])->name('index');

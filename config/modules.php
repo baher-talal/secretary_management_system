@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\{Appointment, AuditLog, Department, DocumentCategory, Role, Shift, Task, TaskTemplate, User};
+use App\Models\{Appointment, AuditLog, Department, DocumentCategory, Role, Sector, Shift, Task, TaskTemplate, User, Visitor};
 
 /*
  | Every entry is a sidebar item. Entries with a "model" are generic CRUD pages (/m/{key});
@@ -118,13 +118,49 @@ return [
 
     'departments' => [
         'label' => 'الإدارات', 'icon' => 'bi-diagram-3', 'model' => Department::class, 'excel' => true, 'import_key' => 'name',
-        'columns' => ['name', 'building', 'floor', 'room', 'has_manager'], 'search' => ['name', 'room'],
+        'columns' => ['name', 'sector_id', 'building', 'floor', 'room'], 'search' => ['name', 'room'],
         'fields' => [
             'name' => ['label' => 'اسم الإدارة', 'type' => 'text', 'rules' => 'required|string|max:255'],
+            'sector_id' => ['label' => 'القطاع', 'type' => 'select', 'rules' => 'nullable|exists:sectors,id', 'relation' => ['model' => Sector::class, 'name' => 'sector', 'show' => 'name']],
             'building' => ['label' => 'رقم المبنى', 'type' => 'select', 'rules' => 'required|in:A,B,C', 'options' => ['A' => 'A', 'B' => 'B', 'C' => 'C']],
             'floor' => ['label' => 'رقم الدور', 'type' => 'number', 'rules' => 'required|integer|min:0|max:200'],
             'room' => ['label' => 'رقم الغرفة', 'type' => 'text', 'rules' => 'required|string|max:20'],
-            'has_manager' => ['label' => 'لها مدير إدارة', 'type' => 'checkbox', 'rules' => 'boolean'],
+        ],
+    ],
+
+    'sectors' => [
+        'label' => 'القطاعات', 'icon' => 'bi-diagram-2', 'model' => Sector::class, 'excel' => true, 'import_key' => 'code',
+        'show_route' => 'sectors.show',
+        'columns' => ['code', 'name', 'description'], 'search' => ['name', 'code'],
+        'fields' => [
+            'code' => ['label' => 'الكود', 'type' => 'text', 'rules' => 'required|string|max:20|unique:sectors,code,{id}'],
+            'name' => ['label' => 'اسم القطاع', 'type' => 'text', 'rules' => 'required|string|max:255'],
+            'description' => ['label' => 'الوصف', 'type' => 'textarea', 'rules' => 'nullable|string'],
+        ],
+    ],
+
+    'visitors' => [
+        'label' => 'الزوار', 'icon' => 'bi-person-badge', 'model' => Visitor::class,
+        'excel' => true, 'tenant' => true, 'import_key' => 'national_id', 'whatsapp' => 'phone',
+        'columns' => ['name', 'visitor_type', 'company', 'host_id', 'visit_date', 'status'], 'search' => ['name', 'company', 'national_id'],
+        'filters' => [
+            'visitor_type' => ['label' => 'نوع الزائر', 'type' => 'select', 'column' => 'visitor_type', 'options' => ['internal' => 'داخلي', 'external' => 'خارجي']],
+            'status' => ['label' => 'الحالة', 'type' => 'select', 'column' => 'status', 'options' => ['scheduled' => 'مجدول', 'checked_in' => 'تم الدخول', 'checked_out' => 'تم الخروج', 'cancelled' => 'ملغي']],
+            'visit_date' => ['label' => 'تاريخ الزيارة', 'type' => 'date', 'column' => 'visit_date'],
+        ],
+        'fields' => [
+            'name' => ['label' => 'اسم الزائر', 'type' => 'text', 'rules' => 'required|string|max:255'],
+            'phone' => ['label' => 'رقم الموبايل', 'type' => 'text', 'inputmode' => 'tel', 'normalize' => 'phone', 'rules' => 'nullable|regex:/^[+0][0-9]{7,18}$/'],
+            'national_id' => ['label' => 'الرقم القومي', 'type' => 'text', 'rules' => 'nullable|string|max:20'],
+            'company' => ['label' => 'الجهة / الشركة', 'type' => 'text', 'rules' => 'nullable|string|max:255'],
+            'visitor_type' => ['label' => 'نوع الزائر', 'type' => 'select', 'rules' => 'required|in:internal,external', 'default' => 'external', 'options' => ['internal' => 'داخلي (من داخل الشركة)', 'external' => 'خارجي (من خارج الشركة)']],
+            'host_id' => ['label' => 'المضيف (الموظف)', 'type' => 'select', 'rules' => 'required|exists:users,id', 'default' => '@me', 'relation' => ['model' => User::class, 'name' => 'host', 'show' => 'name']],
+            'purpose' => ['label' => 'الغرض من الزيارة', 'type' => 'select', 'rules' => 'required', 'default' => 'interview', 'options' => ['interview' => 'مقابلة', 'meeting' => 'اجتماع', 'business' => 'زيارة عمل', 'other' => 'أخرى']],
+            'visit_date' => ['label' => 'تاريخ الزيارة', 'type' => 'date', 'rules' => 'required|date'],
+            'check_in_at' => ['label' => 'وقت الدخول', 'type' => 'datetime', 'rules' => 'nullable|date'],
+            'check_out_at' => ['label' => 'وقت الخروج', 'type' => 'datetime', 'rules' => 'nullable|date'],
+            'status' => ['label' => 'الحالة', 'type' => 'select', 'rules' => 'required', 'default' => 'scheduled', 'options' => ['scheduled' => 'مجدول', 'checked_in' => 'تم الدخول', 'checked_out' => 'تم الخروج', 'cancelled' => 'ملغي']],
+            'notes' => ['label' => 'ملاحظات', 'type' => 'textarea', 'rules' => 'nullable|string'],
         ],
     ],
 

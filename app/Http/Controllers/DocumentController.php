@@ -64,6 +64,24 @@ class DocumentController extends Controller
         return view('documents.show', ['doc' => $document->load(['category', 'owner']), 'versions' => $versions, 'current' => $current]);
     }
 
+    public function edit(Request $r, Document $document)
+    {
+        abort_unless($r->user()->isAdmin() || $document->owner_id === $r->user()->id, 403);
+        return view('documents.edit', ['doc' => $document->load(['category']), 'categories' => DocumentCategory::orderBy('name')->get()]);
+    }
+
+    public function update(Request $r, Document $document)
+    {
+        abort_unless($r->user()->isAdmin() || $document->owner_id === $r->user()->id, 403);
+        $d = $r->validate([
+            'title' => 'required|string|max:255', 'description' => 'nullable|string',
+            'category_id' => 'nullable|exists:document_categories,id',
+            'access' => 'required|in:public,restricted,private',
+        ]);
+        $document->update($d);
+        return redirect()->route('documents.show', $document)->with('ok', 'تم تحديث المستند');
+    }
+
     public function newVersion(Request $r, Document $document)
     {
         abort_unless($document->canView($r->user()), 403);

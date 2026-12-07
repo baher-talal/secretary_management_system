@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Models\{Appointment, Document, Task};
+use App\Models\{Appointment, Document, DocumentVersion, Task};
 
 /** WhatsApp share links (wa.me). Nothing is sent by the server: the user's WhatsApp opens with the text prepared. */
 class Share
@@ -33,9 +33,26 @@ class Share
         return implode("\n", $lines);
     }
 
-    public static function document(Document $d): string
+    /**
+     * WhatsApp text for a document: title, a link to the document's actual file
+     * (latest version, or the given one), the document page, and the site address.
+     * wa.me cannot attach a file directly, so the message carries the file's download link.
+     * The download link needs a login (the recipient opens the system first if not signed in).
+     */
+    public static function document(Document $d, ?DocumentVersion $version = null): string
     {
-        return "📄 مستند: {$d->title}\n🔗 ".route('documents.show', $d->id);
+        $version ??= $d->versions()->first();
+
+        $lines = ['📄 مستند: '.$d->title];
+        if ($version) {
+            $lines[] = '📎 الملف: '.$version->original_name;
+            $lines[] = '⬇️ '.route('documents.download', [$d, $version]);
+        } else {
+            $lines[] = '🔗 '.route('documents.show', $d->id);
+        }
+        $lines[] = '🌐 '.rtrim((string) config('app.url'), '/');
+
+        return implode("\n", $lines);
     }
 
     /** Link shown in list pages (config flags "share" / "whatsapp"); null when the row has nothing to share. */

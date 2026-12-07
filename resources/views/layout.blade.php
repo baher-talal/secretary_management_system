@@ -45,6 +45,7 @@
       @if(auth()->user()->department)<br>{{ auth()->user()->department->name }}@endif
     </div>
     <a href="{{ route('profile.notifications') }}"><i class="bi bi-bell" aria-hidden="true"></i>إعدادات الإشعارات</a>
+    <a href="{{ route('profile.password') }}"><i class="bi bi-key" aria-hidden="true"></i>تغيير كلمة المرور</a>
     <form method="post" action="{{ route('logout') }}" class="mt-2">@csrf
       <button class="btn btn-sm btn-outline-light w-100"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> تسجيل الخروج</button>
     </form>

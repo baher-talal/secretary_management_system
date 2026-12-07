@@ -10,5 +10,7 @@ class Department extends Model
     use Auditable;
 
     protected $guarded = [];
-    protected $casts = ['has_manager' => 'boolean', 'floor' => 'integer'];
+    protected $casts = ['floor' => 'integer'];
+
+    public function sector() { return $this->belongsTo(Sector::class); }
 }

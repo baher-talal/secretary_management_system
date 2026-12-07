@@ -89,7 +89,6 @@ class User extends Authenticatable
         if ($role?->name === 'manager') {
             $dept = isset($d['department_id']) ? Department::find($d['department_id']) : null;
             if (! $dept) return 'يجب تحديد الإدارة لمدير الإدارة';
-            if (! $dept->has_manager) return 'هذه الإدارة ليس لها مدير إدارة';
             $exists = static::where('department_id', $dept->id)->where('role_id', $role->id)
                 ->when($id, fn ($q) => $q->where('id', '!=', $id))->exists();
             if ($exists) return 'يوجد مدير إدارة لهذه الإدارة بالفعل';

@@ -2,7 +2,7 @@
 @section('title', $c['label'])
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h4 m-0"><i class="bi {{ $c['icon'] }}" aria-hidden="true"></i> {{ $c['label'] }}</h1>
+  <h1 class="h4 m-0"><i class="bi {{ $c['icon'] }}" aria-hidden="true"></i> {{ $c['label'] }}@if($key === 'departments') ({{ $rows->total() }})@endif</h1>
   <div class="d-flex flex-wrap gap-2">
     @foreach($c['extra_links'] ?? [] as $l)
       <a href="{{ route($l['route']) }}" class="btn btn-outline-secondary"><i class="bi {{ $l['icon'] }}" aria-hidden="true"></i> {{ $l['label'] }}</a>

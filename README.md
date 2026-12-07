@@ -8,17 +8,19 @@ A web system for a company's secretariat, built with **Laravel 12 / PHP 8.2**. I
 
 | Area | What it does |
 |---|---|
-| **Appointments & calendar** | Create/edit appointments, overlap protection per person, reminders, day-grouped "upcoming" list, month/list calendar, `.ics` export |
-| **Documents** | Upload, categories, version history, access levels (public / restricted / private), PDF & image preview, search inside file content |
+| **Appointments & calendar** | Create/edit appointments, overlap protection per person, reminders, day-grouped "upcoming" list, month/list calendar |
+| **Documents** | Upload, edit metadata, categories, version history, access levels (public / restricted / private), PDF & image preview, search inside file content |
 | **Tasks** | Priorities, assignees, sub-tasks, comments, attachments, recurring tasks, templates, Kanban board |
 | **Chat** | Private chat per department: a group + one-to-one chats between colleagues of the same department, unread counters, sound/toast |
 | **Shifts** | Work shifts per employee |
 | **Reports** | Performance per employee, charts, Excel export, print / save as PDF |
 | **Excel** | Export (respects filters) and import (with template, dry-run and per-row errors) for users, appointments, tasks, shifts, departments, categories, templates |
 | **Backup** | Manual & daily automatic backup (database + files), download, restore from the command line |
-| **WhatsApp share** | Share an appointment / task / document through WhatsApp, or open a chat with a colleague |
-| **Users & access** | Login with employee number **or** e-mail **or** mobile number; 8 ready roles, granular permissions, per-user extra / revoked permissions; audit log |
-| **Departments** | Name, building (A/B/C), floor, room, has a manager or not. Every department sees only its own data |
+| **WhatsApp share** | Share an appointment / task / document through WhatsApp (a document share includes the file download link and the site address), or open a chat with a colleague |
+| **Users & access** | Login with employee number **or** e-mail **or** mobile number; 8 ready roles, granular permissions, per-user extra / revoked permissions; audit log; every user can change his own password |
+| **Departments** | Name, sector, building (A/B/C), floor, room. Every department sees only its own data; the list shows the total number of departments |
+| **Sectors** | Group departments into sectors; a sector page lists the departments linked to it |
+| **Visitors** | Visitor register for interviews and other visits: internal (from inside the company) or external (from outside), host employee, purpose, visit date, check-in/out and status, filterable by visitor type |
 | **UI** | Arabic RTL, responsive (phone/tablet/PC), dark mode, accessibility basics |
 
 ## Requirements
@@ -80,11 +82,15 @@ Employees see only their own appointments and tasks; secretaries and managers se
 
 ## Departments
 
-*Name, building (A/B/C), floor, room, has a department manager.* If a department "has a manager", exactly one user with the *manager* role can be assigned to it; otherwise no manager can be assigned. Data of one department is never visible to another.
+*Name, sector, building (A/B/C), floor, room.* At most one user with the *manager* role can be assigned to a department. Data of one department is never visible to another. The departments list shows the total number of departments next to the title. Departments can be grouped into **sectors** (*Sectors* menu): a sector page lists the departments linked to it.
+
+## Visitors
+
+The visitor register (*Visitors* menu) records visits and interviews: name, mobile, national ID, company, internal (from inside the company) or external (from outside), host employee, purpose (interview / meeting / business / other), visit date, check-in/out and status. The list can be filtered by visitor type.
 
 ## Excel import / export
 
-On lists that support it (users, appointments, tasks, shifts, departments, document categories, task templates):
+On lists that support it (users, appointments, tasks, shifts, departments, sectors, visitors, document categories, task templates):
 
 - **Export** — respects the current filters/search.
 - **Import** — download the template (it has a help sheet), fill it, upload. Use *check only* first to see the errors. Rows with errors are skipped and listed with their Excel row number. When the module has a key column (employee number, name…) an existing row is **updated** (empty cells keep the old value).
@@ -94,7 +100,8 @@ Mobile numbers and long numbers must be formatted as **text** in Excel. Needs on
 ## Backup & restore
 
 - Menu **Backups** (admin) or `php artisan secretary:backup`. A backup is one `.zip`: `database.sql` + uploaded files + `manifest.json`. No `mysqldump` needed.
-- Daily at `SECRETARY_BACKUP_TIME`; old backups are deleted after `SECRETARY_BACKUP_DAYS`.
+- Daily at `SECRETARY_BACKUP_TIMES` (default `08:00,16:00` — two runs a day); old backups are deleted after `SECRETARY_BACKUP_DAYS`.
+- Change the times in `.env` (`SECRETARY_BACKUP_TIMES=08:00,16:00`, comma-separated 24h times) or the `backup_times` key in `config/secretary.php`; the schedule itself is in `routes/console.php`.
 - `SECRETARY_BACKUP_PATH` can point to another disk or a network share.
 - Restore (replaces everything): `php artisan secretary:restore backup-20261205-020000.zip`
 
@@ -137,7 +144,7 @@ Add a new generic screen: define it in `config/modules.php`, its permissions in 
 | `APP_TIMEZONE` | Default `Africa/Cairo` |
 | `DB_*` | Database connection |
 | `SECRETARY_COUNTRY_CODE` | Country code for local mobile numbers in WhatsApp links (default `20`) |
-| `SECRETARY_BACKUP_PATH / _DAYS / _TIME` | Backup folder, retention days, daily time |
+| `SECRETARY_BACKUP_PATH / _DAYS / _TIMES` | Backup folder, retention days, daily times (comma-separated) |
 | `SECRETARY_OCR`, `SECRETARY_OCR_LANG` | OCR for images (needs `tesseract`) |
 
 ## Tests
