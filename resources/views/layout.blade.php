@@ -22,7 +22,9 @@
 
 <div class="app">
   <aside class="side" id="side" aria-label="القائمة الرئيسية">
-    <h5 class="text-white mb-3 d-none d-lg-block"><i class="bi bi-briefcase" aria-hidden="true"></i> السكرتارية</h5>
+    <a href="{{ route('dashboard') }}">
+      <h5 class="text-white mb-3 d-none d-lg-block"><i class="bi bi-briefcase" aria-hidden="true"></i> السكرتارية</h5>
+    </a>
     <nav>
       <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) class="active" aria-current="page" @endif><i class="bi bi-speedometer2" aria-hidden="true"></i>لوحة التحكم</a>
       @foreach(config('modules') as $key => $m)

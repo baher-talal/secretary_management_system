@@ -40,7 +40,7 @@ php artisan migrate --seed
 php artisan serve               # http://127.0.0.1:8000
 ```
 
-Sign in with employee number **`10000`** and password **`admin`** — change it immediately.
+Sign in with employee number **`1`** and password **`admin`** — change it immediately.
 
 For the real company server (fixed IP/name, web server, firewall, scheduler, backups) follow **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
@@ -52,7 +52,7 @@ For the real company server (fixed IP/name, web server, firewall, scheduler, bac
 4. `php artisan migrate --force` then `php artisan db:seed --force`
 5. `php artisan optimize:clear`
 
-Migrations convert old data: logins become employee numbers (`10000 + user id` for existing users), old role permissions are expanded to the new granular ones, phone numbers are normalised, and the removed modules' tables/columns are dropped.
+Migrations convert old data: logins become employee numbers (`1 + user id` for existing users), old role permissions are expanded to the new granular ones, phone numbers are normalised, and the removed modules' tables/columns are dropped.
 
 ## Daily operation
 

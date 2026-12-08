@@ -44,7 +44,7 @@ Requirements: PHP **8.2+**, MySQL 8 / MariaDB 10.6+ (or SQLite for a small test)
    ```
 5. Linux only: `chown -R www-data:www-data storage bootstrap/cache`.
 
-First login: employee number **`10000`**, password **`admin`** → change the password immediately (Users → edit).
+First login: employee number **`1`**, password **`admin`** → change the password immediately (Users → edit).
 
 ## 4. Web server
 

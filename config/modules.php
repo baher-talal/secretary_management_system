@@ -13,7 +13,7 @@ return [
     'calendar' => ['label' => 'التقويم', 'icon' => 'bi-calendar3', 'route' => 'calendar'],
 
     'appointments' => [
-        'label' => 'المواعيد', 'icon' => 'bi-calendar-event', 'model' => Appointment::class,
+        'label' => 'السجلات', 'icon' => 'bi-calendar-event', 'model' => Appointment::class,
         'excel' => true, 'tenant' => true, 'own' => 'user_id', 'force_own' => 'user_id', 'share' => true, 'order' => ['starts_at', 'desc'],
         'columns' => ['title', 'starts_at', 'ends_at', 'location', 'status', 'user_id'], 'search' => ['title', 'location'],
         'filters' => [
@@ -36,13 +36,13 @@ return [
 
     'documents' => ['label' => 'المستندات', 'icon' => 'bi-folder2-open', 'route' => 'documents.index'],
 
-    'chat' => ['label' => 'الشات', 'icon' => 'bi-chat-dots', 'route' => 'chat'],
-
     'document_categories' => [
         'label' => 'تصنيفات المستندات', 'icon' => 'bi-tags', 'model' => DocumentCategory::class, 'tenant' => true, 'excel' => true, 'import_key' => 'name',
         'columns' => ['name'], 'search' => ['name'],
         'fields' => ['name' => ['label' => 'الاسم', 'type' => 'text', 'rules' => 'required|string|max:100']],
     ],
+
+    'chat' => ['label' => 'الشات', 'icon' => 'bi-chat-dots', 'route' => 'chat'],
 
     'tasks' => [
         'label' => 'المهام', 'icon' => 'bi-check2-square', 'model' => Task::class,
@@ -116,6 +116,17 @@ return [
         ],
     ],
 
+    'sectors' => [
+        'label' => 'القطاعات', 'icon' => 'bi-diagram-3', 'model' => Sector::class, 'excel' => true, 'import_key' => 'code',
+        'show_route' => 'sectors.show',
+        'columns' => ['code', 'name', 'description'], 'search' => ['name', 'code'],
+        'fields' => [
+            'code' => ['label' => 'الكود', 'type' => 'text', 'rules' => 'required|string|max:20|unique:sectors,code,{id}'],
+            'name' => ['label' => 'اسم القطاع', 'type' => 'text', 'rules' => 'required|string|max:255'],
+            'description' => ['label' => 'الوصف', 'type' => 'textarea', 'rules' => 'nullable|string'],
+        ],
+    ],
+
     'departments' => [
         'label' => 'الإدارات', 'icon' => 'bi-diagram-3', 'model' => Department::class, 'excel' => true, 'import_key' => 'name',
         'columns' => ['name', 'sector_id', 'building', 'floor', 'room'], 'search' => ['name', 'room'],
@@ -128,19 +139,8 @@ return [
         ],
     ],
 
-    'sectors' => [
-        'label' => 'القطاعات', 'icon' => 'bi-diagram-2', 'model' => Sector::class, 'excel' => true, 'import_key' => 'code',
-        'show_route' => 'sectors.show',
-        'columns' => ['code', 'name', 'description'], 'search' => ['name', 'code'],
-        'fields' => [
-            'code' => ['label' => 'الكود', 'type' => 'text', 'rules' => 'required|string|max:20|unique:sectors,code,{id}'],
-            'name' => ['label' => 'اسم القطاع', 'type' => 'text', 'rules' => 'required|string|max:255'],
-            'description' => ['label' => 'الوصف', 'type' => 'textarea', 'rules' => 'nullable|string'],
-        ],
-    ],
-
     'visitors' => [
-        'label' => 'الزوار', 'icon' => 'bi-person-badge', 'model' => Visitor::class,
+        'label' => 'الزوار', 'icon' => 'bi-person', 'model' => Visitor::class,
         'excel' => true, 'tenant' => true, 'import_key' => 'national_id', 'whatsapp' => 'phone',
         'columns' => ['name', 'visitor_type', 'company', 'host_id', 'visit_date', 'status'], 'search' => ['name', 'company', 'national_id'],
         'filters' => [

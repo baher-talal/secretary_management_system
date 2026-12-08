@@ -1,7 +1,7 @@
 {{-- Upcoming appointments grouped by day. Expects $upcoming: Collection keyed by Y-m-d. --}}
 <div class="card h-100 upcoming">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <span><i class="bi bi-calendar-event" aria-hidden="true"></i> المواعيد القادمة</span>
+    <span><i class="bi bi-calendar-event" aria-hidden="true"></i> السجلات القادمة</span>
     <a class="small" href="{{ route('module.index', 'appointments') }}">عرض الكل</a>
   </div>
 
